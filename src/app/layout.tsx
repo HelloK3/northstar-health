@@ -15,6 +15,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif" });
 
 export const metadata: Metadata = {
+  // Lets the share image (app/opengraph-image.jpg) resolve to a full URL for LinkedIn and other link previews.
+  metadataBase: new URL("https://northstar-health.vercel.app"),
   title: {
     default: "Northstar Health: Find a doctor and book care",
     template: "%s | Northstar Health",
