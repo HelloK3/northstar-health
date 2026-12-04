@@ -15,6 +15,7 @@
  * Text/background pairs were chosen to meet WCAG 2.2 AA contrast:
  *   ink-900 on white   ~16:1   (body text)
  *   ink-600 on white   ~6.4:1  (secondary text)
+ *   ink-500 on white   ~5.2:1  (de-emphasized text, icons)
  *   white on brand-600 ~5.9:1  (primary buttons)
  */
 @theme {
@@ -24,7 +25,7 @@
   --color-ink-800: #1f2f44;
   --color-ink-700: #33445a;
   --color-ink-600: #4b5b70;
-  --color-ink-500: #6b7a8d;
+  --color-ink-500: #5f6e82; /* darkened from #6b7a8d after an axe audit: now ≥4.5:1 on white, ink-50 and ink-100 */
   --color-ink-300: #a9b4c2;
   --color-ink-200: #d5dce4;
   --color-ink-100: #ebeff4;
@@ -86,6 +87,15 @@
 
   body {
     font-family: var(--font-sans);
+  }
+
+  /*
+   * Browsers give <fieldset> "min-width: min-content", so a wide child (like
+   * the scrollable row of days in booking) stretches the whole page on phones
+   * instead of scrolling inside its own box. Found by the mobile E2E tests.
+   */
+  fieldset {
+    min-width: 0;
   }
 
   /*

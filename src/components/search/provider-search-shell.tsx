@@ -112,6 +112,7 @@ export function ProviderSearchShell({ filters, languages, children }: Props) {
           <div className="flex gap-2">
             <TextField
               name="q"
+              type="search"
               label="Search"
               placeholder="Condition, specialty, or name"
               value={values.q}

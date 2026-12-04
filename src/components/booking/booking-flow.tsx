@@ -141,6 +141,14 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
     headingRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [step]);
 
+  // When validation fails, focus the error summary AFTER React has rendered it.
+  // A counter (not a boolean) lets repeated failed attempts refocus it each time.
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const [errorFocusRequest, setErrorFocusRequest] = useState(0);
+  useEffect(() => {
+    if (errorFocusRequest > 0) errorSummaryRef.current?.focus();
+  }, [errorFocusRequest]);
+
   function goTo(next: number) {
     hasMoved.current = true;
     setStepError("");
@@ -163,8 +171,7 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
       setPatientErrors(errors);
       if (Object.keys(errors).length > 0) {
         setStepError("Please fix the errors below.");
-        // Move focus to the error summary so it's announced
-        requestAnimationFrame(() => document.getElementById("error-summary")?.focus());
+        setErrorFocusRequest((n) => n + 1); // move focus to the summary so it's announced
         return;
       }
     }
@@ -338,7 +345,9 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
                           const parts = formatDayParts(d.date);
                           const full = d.slots.length === 0;
                           return (
-                            <label key={d.date} className="snap-start">
+                            // `relative` keeps the visually hidden radio inside its label, so focusing it
+                            // doesn't make the browser scroll to wherever it would otherwise be positioned.
+                            <label key={d.date} className="relative snap-start">
                               <input
                                 type="radio"
                                 name="date"
@@ -379,7 +388,7 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
                         </legend>
                         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                           {selectedDay.slots.map((slot) => (
-                            <label key={slot.time}>
+                            <label key={slot.time} className="relative">
                               <input
                                 type="radio"
                                 name="time"
@@ -422,6 +431,7 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
               <div className="mt-6 space-y-6">
                 {patientFieldErrors.length > 0 && (
                   <div
+                    ref={errorSummaryRef}
                     id="error-summary"
                     tabIndex={-1}
                     role="alert"

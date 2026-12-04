@@ -23,6 +23,7 @@ export function HeroSearch() {
     >
       <TextField
         name="q"
+        type="search"
         label="Condition, specialty, or name"
         placeholder="e.g. knee pain, Dr. Chen"
         autoComplete="off"

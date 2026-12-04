@@ -121,22 +121,23 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
           </Section>
 
           <Section title="Education and certifications">
+            {/* In a <dl>, each <div> may contain only <dt>/<dd> pairs, so the icon lives inside the <dt>. */}
             <dl className="grid gap-4 sm:grid-cols-2">
               {provider.education.map((e) => (
-                <div key={e.label} className="flex gap-3">
-                  <GraduationCap className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
-                  <div>
-                    <dt className="text-sm text-ink-600">{e.label}</dt>
-                    <dd className="font-medium text-ink-900">{e.institution}</dd>
-                  </div>
+                <div key={e.label} className="relative pl-8">
+                  <dt className="text-sm text-ink-600">
+                    <GraduationCap className="absolute top-0.5 left-0 size-5 text-brand-600" aria-hidden="true" />
+                    {e.label}
+                  </dt>
+                  <dd className="font-medium text-ink-900">{e.institution}</dd>
                 </div>
               ))}
-              <div className="flex gap-3">
-                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
-                <div>
-                  <dt className="text-sm text-ink-600">Board certification</dt>
-                  <dd className="font-medium text-ink-900">{provider.boardCertifications.join(", ")}</dd>
-                </div>
+              <div className="relative pl-8">
+                <dt className="text-sm text-ink-600">
+                  <ShieldCheck className="absolute top-0.5 left-0 size-5 text-brand-600" aria-hidden="true" />
+                  Board certification
+                </dt>
+                <dd className="font-medium text-ink-900">{provider.boardCertifications.join(", ")}</dd>
               </div>
             </dl>
           </Section>

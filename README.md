@@ -25,6 +25,31 @@ npm run build      # production build (also type-checks)
 npm run lint
 ```
 
+## Testing
+
+```bash
+npm test            # unit + component tests (Vitest + Testing Library)
+npm run test:watch  # same, re-running on every save
+npm run test:e2e    # end-to-end + accessibility tests (Playwright + axe)
+```
+
+| Layer | Tools | What it covers |
+| --- | --- | --- |
+| **Unit** | Vitest | Search filtering and sorting, availability generation, form validation, date formatting |
+| **API** | Vitest | The booking endpoint's status codes: 201, 400, 404, 409, 422 |
+| **Component** | Testing Library | Accessible fields, the search sidebar → URL, the whole booking flow with a mocked API (focus management, error summary, retry, slot-taken recovery) |
+| **End-to-end** | Playwright | Real browser, desktop and phone sizes: booking from profile to portal, search filters, skip link, mobile menu |
+| **Accessibility** | axe-core | Every main page scanned against WCAG 2.2 A/AA rules |
+| **Layout** | Playwright | No page or booking step scrolls sideways on a phone (WCAG 1.4.10 Reflow) |
+
+GitHub Actions runs everything on every push (`.github/workflows/ci.yml`).
+
+**Bugs the tests caught and that were fixed:**
+- The secondary gray (`ink-500`) was 4.38:1 contrast, just under the AA minimum of 4.5:1. Darkened to 5.2:1.
+- The provider "Education" list nested its `<dt>`/`<dd>` pairs incorrectly, so screen readers couldn't read it as a definition list.
+- On phones, the booking calendar made the page 913px wide on a 412px screen, because `<fieldset>` defaults to `min-width: min-content`.
+- The error summary was focused with `requestAnimationFrame`, which isn't guaranteed to run after React renders. It now uses an effect.
+
 ## Pages
 
 | Route | What it shows |
@@ -71,6 +96,4 @@ Short notes on *why* things are built this way. Useful in interviews.
 
 ## Possible next steps
 
-- Component tests (Vitest + Testing Library) and a Playwright end-to-end test of the booking flow
-- Automated accessibility checks (axe) in CI
 - Dark mode using the existing token structure
