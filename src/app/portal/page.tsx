@@ -17,14 +17,14 @@ export default function PortalPage() {
     <div className="flex-1 bg-ink-50">
       <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2">
         <div className="max-w-lg">
-          <p className="text-sm font-semibold tracking-wide text-brand-600 uppercase">Patient portal</p>
+          <p className="text-sm font-semibold tracking-wide text-accent uppercase">Patient portal</p>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink-900">
             Your health, all in one place
           </h1>
           <ul className="mt-8 space-y-4">
             {features.map((f) => (
               <li key={f.text} className="flex items-center gap-3 text-ink-800">
-                <span className="grid size-10 place-items-center rounded-full bg-white text-brand-600 shadow-card">
+                <span className="grid size-10 place-items-center rounded-full bg-surface text-accent shadow-card">
                   <f.icon className="size-5" aria-hidden="true" />
                 </span>
                 {f.text}

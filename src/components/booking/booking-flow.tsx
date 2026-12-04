@@ -7,11 +7,9 @@ import {
   ArrowRight,
   Building2,
   CalendarDays,
-  CalendarX,
   Check,
   LoaderCircle,
   MapPin,
-  RotateCcw,
   UserRound,
   Video,
 } from "lucide-react";
@@ -21,11 +19,12 @@ import { saveAppointment } from "@/lib/appointment-store";
 import { formatTime } from "@/lib/availability";
 import { cn } from "@/lib/cn";
 import { formatDayParts, formatLongDate } from "@/lib/format";
-import type { Appointment, AppointmentRequest, DayAvailability, Location, Provider, VisitType } from "@/lib/types";
+import type { Appointment, AppointmentRequest, Location, Provider, VisitType } from "@/lib/types";
 import { validatePatient, type PatientErrors } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
 import { Checkbox, SelectField, TextAreaField, TextField } from "@/components/ui/field";
-import { Alert, Avatar, Card, Skeleton } from "@/components/ui/primitives";
+import { Alert, Avatar, Card } from "@/components/ui/primitives";
+import { firstOpenDay, SlotPicker, useAvailability } from "./slot-picker";
 
 /*
  * BOOKING FLOW: a four-step form.
@@ -68,11 +67,6 @@ const VISIT_TYPES: { value: VisitType; label: string; description: string; icon:
   },
 ];
 
-type Availability =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; days: DayAvailability[] };
-
 const emptyPatient: AppointmentRequest["patient"] = {
   firstName: "",
   lastName: "",
@@ -103,34 +97,10 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
   const [submitError, setSubmitError] = useState("");
 
   // ---------- Load availability from our API ----------
-  const [availability, setAvailability] = useState<Availability>({ status: "loading" });
-  const [reloadCount, setReloadCount] = useState(0);
-
-  useEffect(() => {
-    // AbortController cancels the request if the component unmounts first.
-    const controller = new AbortController();
-    fetch(`/api/providers/${provider.id}/availability`, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-        return res.json() as Promise<{ days: DayAvailability[] }>;
-      })
-      .then(({ days }) => {
-        setAvailability({ status: "ready", days });
-        // Pre-select the first day that has openings
-        setDate((current) => current || days.find((d) => d.slots.length > 0)?.date || "");
-      })
-      .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        console.error(err);
-        setAvailability({ status: "error", message: "We couldn't load available times." });
-      });
-    return () => controller.abort();
-  }, [provider.id, reloadCount]);
-
-  function retryAvailability() {
-    setAvailability({ status: "loading" });
-    setReloadCount((n) => n + 1);
-  }
+  // Pre-selects the first day with openings once the days arrive.
+  const { availability, retry: retryAvailability } = useAvailability(provider.id, (days) =>
+    setDate((current) => current || firstOpenDay(days)),
+  );
 
   // ---------- Focus management between steps ----------
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -226,7 +196,6 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
   }
 
   const selectedLocation = locations.find((l) => l.id === locationId);
-  const selectedDay = availability.status === "ready" ? availability.days.find((d) => d.date === date) : undefined;
   const patientFieldErrors = Object.entries(patientErrors).filter(([, msg]) => msg);
 
   return (
@@ -323,106 +292,15 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
             {/* ---------------- Step 2: Date & time ---------------- */}
             {step === 1 && (
               <div className="mt-6">
-                {availability.status === "loading" && <AvailabilitySkeleton />}
-
-                {availability.status === "error" && (
-                  <div className="space-y-4">
-                    <Alert tone="danger" title={availability.message} role="alert">
-                      This is usually temporary. Please try again.
-                    </Alert>
-                    <Button variant="secondary" onClick={retryAvailability}>
-                      <RotateCcw aria-hidden="true" /> Try again
-                    </Button>
-                  </div>
-                )}
-
-                {availability.status === "ready" && (
-                  <div className="space-y-8">
-                    <fieldset>
-                      <legend className="mb-3 font-semibold text-ink-800">Choose a day</legend>
-                      <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pt-1 pb-3">
-                        {availability.days.map((d) => {
-                          const parts = formatDayParts(d.date);
-                          const full = d.slots.length === 0;
-                          return (
-                            // `relative` keeps the visually hidden radio inside its label, so focusing it
-                            // doesn't make the browser scroll to wherever it would otherwise be positioned.
-                            <label key={d.date} className="relative snap-start">
-                              <input
-                                type="radio"
-                                name="date"
-                                value={d.date}
-                                checked={date === d.date}
-                                disabled={full}
-                                onChange={() => {
-                                  setDate(d.date);
-                                  setTime("");
-                                }}
-                                className="peer sr-only"
-                                aria-label={`${parts.full}${full ? ", no openings" : `, ${d.slots.length} openings`}`}
-                              />
-                              <span
-                                className={cn(
-                                  "flex w-20 cursor-pointer flex-col items-center rounded-control border-2 border-ink-200 bg-white px-2 py-3 text-center transition",
-                                  "peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white",
-                                  "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500",
-                                  "peer-disabled:cursor-not-allowed peer-disabled:border-dashed peer-disabled:bg-ink-50 peer-disabled:text-ink-500",
-                                  "hover:border-brand-500",
-                                )}
-                                aria-hidden="true"
-                              >
-                                <span className="text-xs font-semibold uppercase">{parts.weekday}</span>
-                                <span className="font-display text-2xl font-semibold">{parts.day}</span>
-                                <span className="text-xs">{full ? "Full" : parts.month}</span>
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </fieldset>
-
-                    {selectedDay && selectedDay.slots.length > 0 ? (
-                      <fieldset>
-                        <legend className="mb-3 font-semibold text-ink-800">
-                          Available times on {formatDayParts(selectedDay.date).full}
-                        </legend>
-                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
-                          {selectedDay.slots.map((slot) => (
-                            <label key={slot.time} className="relative">
-                              <input
-                                type="radio"
-                                name="time"
-                                value={slot.time}
-                                checked={time === slot.time}
-                                onChange={() => setTime(slot.time)}
-                                className="peer sr-only"
-                              />
-                              <span
-                                className={cn(
-                                  "flex h-11 cursor-pointer items-center justify-center rounded-control border border-ink-300 bg-white text-sm font-semibold text-brand-700 transition",
-                                  "hover:border-brand-500 hover:bg-brand-50",
-                                  "peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white",
-                                  "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500",
-                                )}
-                              >
-                                {slot.label}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      </fieldset>
-                    ) : (
-                      <div className="flex items-center gap-3 rounded-control bg-ink-50 p-4 text-ink-700">
-                        <CalendarX className="size-5 shrink-0 text-ink-500" aria-hidden="true" />
-                        <p>
-                          {availability.days.some((d) => d.slots.length)
-                            ? "Choose a day above to see available times."
-                            : `No openings with Dr. ${provider.lastName} in the next two weeks. Call ${selectedLocation?.phone ?? "the clinic"} to join the waitlist.`}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <SlotPicker
+                  availability={availability}
+                  onRetry={retryAvailability}
+                  date={date}
+                  time={time}
+                  onDateChange={setDate}
+                  onTimeChange={setTime}
+                  noOpeningsMessage={`No openings with Dr. ${provider.lastName} in the next two weeks. Call ${selectedLocation?.phone ?? "the clinic"} to join the waitlist.`}
+                />
               </div>
             )}
 
@@ -605,7 +483,7 @@ export function BookingFlow({ provider, locations }: { provider: Provider; locat
             <Avatar name={`${provider.firstName} ${provider.lastName}`} size="md" />
             <div>
               <p className="font-semibold text-ink-900">{name}</p>
-              <p className="text-sm text-brand-700">{getSpecialty(provider.specialty)?.name}</p>
+              <p className="text-sm text-accent-strong">{getSpecialty(provider.specialty)?.name}</p>
             </div>
           </div>
           <ul className="mt-5 space-y-3 border-t border-ink-100 pt-5 text-sm">
@@ -645,7 +523,7 @@ function Stepper({ current }: { current: number }) {
               <span
                 className={cn(
                   "text-xs font-medium sm:text-sm",
-                  state === "current" ? "text-brand-700" : state === "done" ? "text-ink-800" : "text-ink-500",
+                  state === "current" ? "text-accent-strong" : state === "done" ? "text-ink-800" : "text-ink-500",
                 )}
               >
                 <span className="sr-only">
@@ -684,7 +562,7 @@ function ChoiceCard({
     <label
       className={cn(
         "relative flex cursor-pointer gap-4 rounded-control border-2 p-4 transition",
-        checked ? "border-brand-600 bg-brand-50" : "border-ink-200 bg-white hover:border-brand-500",
+        checked ? "border-brand-600 bg-brand-50" : "border-ink-200 bg-surface hover:border-brand-500",
         disabled && "cursor-not-allowed border-dashed bg-ink-50 opacity-70 hover:border-ink-200",
         "has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-500",
       )}
@@ -711,7 +589,7 @@ function ChoiceCard({
         <span className="block font-semibold text-ink-900">{title}</span>
         <span className="block text-sm text-ink-600">{description}</span>
       </span>
-      {checked && <Check className="absolute top-4 right-4 size-5 text-brand-600" aria-hidden="true" />}
+      {checked && <Check className="absolute top-4 right-4 size-5 text-accent" aria-hidden="true" />}
     </label>
   );
 }
@@ -736,7 +614,7 @@ function ReviewRow({
           type="button"
           onClick={onEdit}
           aria-label={editLabel}
-          className="self-start rounded text-sm font-semibold text-brand-700 hover:underline"
+          className="self-start rounded text-sm font-semibold text-accent-strong hover:underline"
         >
           Edit
         </button>
@@ -758,27 +636,5 @@ function SummaryItem({ icon, label, children }: { icon: ReactNode; label: string
         </span>
       </span>
     </li>
-  );
-}
-
-function AvailabilitySkeleton() {
-  return (
-    <div aria-busy="true">
-      <p role="status" className="sr-only">
-        Loading available times…
-      </p>
-      <Skeleton className="mb-3 h-5 w-32" />
-      <div className="flex gap-2 overflow-hidden">
-        {Array.from({ length: 7 }, (_, i) => (
-          <Skeleton key={i} className="h-21 w-20 shrink-0 rounded-control" />
-        ))}
-      </div>
-      <Skeleton className="mt-8 mb-3 h-5 w-56" />
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {Array.from({ length: 10 }, (_, i) => (
-          <Skeleton key={i} className="h-11 rounded-control" />
-        ))}
-      </div>
-    </div>
   );
 }

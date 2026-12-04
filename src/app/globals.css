@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 /*
+ * Dark mode: `dark:` utilities apply when <html data-theme="dark">.
+ * The inline script in app/layout.tsx sets that attribute before the page
+ * paints, from the saved choice or the operating system's setting.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
  * NORTHSTAR DESIGN TOKENS
  * ------------------------------------------------------------------
  * Tailwind v4 reads design tokens from the `@theme` block below.
@@ -17,6 +24,10 @@
  *   ink-600 on white   ~6.4:1  (secondary text)
  *   ink-500 on white   ~5.2:1  (de-emphasized text, icons)
  *   white on brand-600 ~5.9:1  (primary buttons)
+ *   ink-300 on white   ~3.2:1  (form field borders: WCAG 1.4.11 needs 3:1)
+ *
+ * The dark theme (bottom of this file) swaps the values, not the names, so
+ * components work in both themes without changes.
  */
 @theme {
   /* Neutrals ("ink") for text, borders and surfaces */
@@ -26,10 +37,19 @@
   --color-ink-700: #33445a;
   --color-ink-600: #4b5b70;
   --color-ink-500: #5f6e82; /* darkened from #6b7a8d after an axe audit: now ≥4.5:1 on white, ink-50 and ink-100 */
-  --color-ink-300: #a9b4c2;
+  --color-ink-300: #8290a3; /* darkened from #a9b4c2 so field borders reach 3:1 */
   --color-ink-200: #d5dce4;
   --color-ink-100: #ebeff4;
   --color-ink-50: #f6f8fa;
+
+  /* Semantic roles: these change meaning-for-meaning in dark mode */
+  --color-surface: #ffffff; /* page and card backgrounds */
+  --color-accent: #0e6a8a; /* brand-colored text and icons */
+  --color-accent-strong: #0b4f6c; /* links and secondary buttons */
+  --color-accent-ink: #0a2540; /* brand-tinted headings */
+  --color-map-land: #eef8fb;
+  --color-map-water: #b6e0ec;
+  --color-map-road: #ffffff;
 
   /* Brand: deep "north" blues and teals */
   --color-brand-950: #061a2e;
@@ -52,7 +72,9 @@
   --color-success-50: #e7f5ec;
   --color-warning-700: #8a4b00;
   --color-warning-50: #fff4e0;
+  --color-danger-800: #8f1e18; /* danger button hover; same in both themes */
   --color-danger-700: #b3261e;
+  --color-danger-600: #b3261e; /* danger button fill (white text 6.5:1); same in both themes */
   --color-danger-50: #fdecea;
 
   /* Typography (the font files are loaded in app/layout.tsx) */
@@ -81,7 +103,8 @@
 @layer base {
   html {
     color: var(--color-ink-900);
-    background: white;
+    background: var(--color-surface);
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -118,5 +141,56 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/*
+ * DARK THEME
+ * Same token names, new values. Neutrals flip (ink-900 becomes the light text
+ * color), tints become deep tints, and text colors get lighter so every pair
+ * still meets WCAG AA contrast on the dark surface:
+ *   ink-900 on surface   ~15:1     ink-500 on surface  ~7:1
+ *   accent on surface    ~8.7:1    white on brand-600  ~4.9:1
+ *   ink-300 on surface   ~3.7:1  (field borders)
+ * Brand-700 to brand-950 stay as they are: they're already dark backgrounds.
+ */
+@layer base {
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-surface: #0c1622;
+    --color-accent: #5cbfe0;
+    --color-accent-strong: #8ad2eb;
+    --color-accent-ink: #d4edf6;
+    --color-map-land: #10263a;
+    --color-map-water: #1d4a63;
+    --color-map-road: #23394e;
+
+    --color-ink-950: #f5f8fb;
+    --color-ink-900: #e6ecf2;
+    --color-ink-800: #d3dce6;
+    --color-ink-700: #bcc8d5;
+    --color-ink-600: #a7b4c4;
+    --color-ink-500: #94a3b6;
+    --color-ink-300: #607389;
+    --color-ink-200: #2f3f53;
+    --color-ink-100: #1f2c3d;
+    --color-ink-50: #131e2c;
+
+    --color-brand-600: #127a9e;
+    --color-brand-50: #0f2636;
+
+    --color-star-700: #f2c766;
+    --color-star-100: #2e2408;
+    --color-success-700: #7fd3a0;
+    --color-success-50: #0f2a1c;
+    --color-warning-700: #f0b86a;
+    --color-warning-50: #2e2008;
+    --color-danger-700: #ff9a90;
+    --color-danger-50: #34100e;
+
+    /* Shadows need more depth to read on a dark background */
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.25);
+    --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.4);
   }
 }

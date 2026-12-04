@@ -17,7 +17,7 @@ export function Container({ className, ...props }: ComponentProps<"div">) {
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("rounded-card border border-ink-100 bg-white shadow-card", className)}
+      className={cn("rounded-card border border-ink-100 bg-surface shadow-card", className)}
       {...props}
     />
   );
@@ -27,7 +27,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
 type BadgeTone = "neutral" | "brand" | "success" | "warning" | "star";
 const badgeTones: Record<BadgeTone, string> = {
   neutral: "bg-ink-100 text-ink-700",
-  brand: "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100",
+  brand: "bg-brand-50 text-accent-strong ring-1 ring-inset ring-brand-100 dark:ring-brand-800",
   success: "bg-success-50 text-success-700",
   warning: "bg-warning-50 text-warning-700",
   star: "bg-star-100 text-star-700",
@@ -52,12 +52,12 @@ export function Badge({
 
 /* ---------- Avatar: initials on a tinted circle (no real photos) ---------- */
 const avatarTints = [
-  "bg-brand-100 text-brand-800",
+  "bg-brand-100 text-accent-ink dark:bg-brand-800",
   "bg-star-100 text-star-700",
   "bg-success-50 text-success-700",
   "bg-ink-100 text-ink-800",
-  "bg-[#ece8fb] text-[#4a3a8c]",
-  "bg-[#fde8ef] text-[#8c2a4f]",
+  "bg-[#ece8fb] text-[#4a3a8c] dark:bg-[#2b2452] dark:text-[#d6cff7]",
+  "bg-[#fde8ef] text-[#8c2a4f] dark:bg-[#47192b] dark:text-[#f7c9d8]",
 ];
 
 export function Avatar({
@@ -106,7 +106,7 @@ export function Skeleton({ className }: { className?: string }) {
 /* ---------- Alert ---------- */
 type AlertTone = "info" | "success" | "warning" | "danger";
 const alertStyles: Record<AlertTone, { box: string; icon: ReactNode }> = {
-  info: { box: "bg-brand-50 text-brand-900 border-brand-100", icon: <Info /> },
+  info: { box: "bg-brand-50 text-accent-ink border-brand-100 dark:border-brand-800", icon: <Info /> },
   success: { box: "bg-success-50 text-success-700 border-success-700/20", icon: <CircleCheck /> },
   warning: { box: "bg-warning-50 text-warning-700 border-warning-700/20", icon: <TriangleAlert /> },
   danger: { box: "bg-danger-50 text-danger-700 border-danger-700/20", icon: <CircleX /> },
@@ -154,7 +154,7 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="mb-4 grid size-14 place-items-center rounded-full bg-white text-brand-600 shadow-card [&_svg]:size-6" aria-hidden="true">
+      <div className="mb-4 grid size-14 place-items-center rounded-full bg-surface text-accent shadow-card [&_svg]:size-6" aria-hidden="true">
         {icon}
       </div>
       <h2 className="font-display text-xl font-semibold text-ink-900">{title}</h2>
@@ -180,7 +180,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("max-w-2xl", className)}>
-      {eyebrow && <p className="mb-2 text-sm font-semibold tracking-wide text-brand-600 uppercase">{eyebrow}</p>}
+      {eyebrow && <p className="mb-2 text-sm font-semibold tracking-wide text-accent uppercase">{eyebrow}</p>}
       <Heading className="font-display text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">{title}</Heading>
       {description && <p className="mt-3 text-lg text-ink-600">{description}</p>}
     </div>

@@ -20,6 +20,7 @@ export const metadata: Metadata = {
  */
 
 const palettes = [
+  { name: "Semantic (these swap values in dark mode)", tokens: ["surface", "accent", "accent-strong", "accent-ink"] },
   { name: "Brand", tokens: ["brand-950", "brand-900", "brand-800", "brand-700", "brand-600", "brand-500", "brand-200", "brand-100", "brand-50"] },
   { name: "Ink (neutrals)", tokens: ["ink-950", "ink-900", "ink-800", "ink-700", "ink-600", "ink-500", "ink-300", "ink-200", "ink-100", "ink-50"] },
   { name: "Accent & feedback", tokens: ["star-400", "star-700", "star-100", "success-700", "success-50", "warning-700", "warning-50", "danger-700", "danger-50"] },
@@ -58,7 +59,10 @@ export default function DesignSystemPage() {
           </div>
         </Block>
 
-        <Block title="Color" description="Defined once as CSS variables in globals.css and exposed as Tailwind utilities.">
+        <Block
+          title="Color"
+          description="Defined once as CSS variables in globals.css and exposed as Tailwind utilities. Use the theme button in the header to see every swatch switch to its dark-mode value."
+        >
           <div className="space-y-8">
             {palettes.map((p) => (
               <div key={p.name}>

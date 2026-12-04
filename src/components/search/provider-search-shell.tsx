@@ -105,7 +105,7 @@ export function ProviderSearchShell({ filters, languages, children }: Props) {
           role="search"
           onSubmit={onSubmit}
           className={cn(
-            "space-y-5 rounded-card border border-ink-100 bg-white p-5 lg:sticky lg:top-24 lg:block",
+            "space-y-5 rounded-card border border-ink-100 bg-surface p-5 lg:sticky lg:top-24 lg:block",
             mobileOpen ? "block" : "hidden",
           )}
         >
@@ -114,7 +114,7 @@ export function ProviderSearchShell({ filters, languages, children }: Props) {
               name="q"
               type="search"
               label="Search"
-              placeholder="Condition, specialty, or name"
+              placeholder="Name or condition"
               value={values.q}
               onChange={(e) => update("q", e.target.value, false)}
               wrapperClassName="flex-1"
@@ -214,7 +214,7 @@ export function ProviderSearchShell({ filters, languages, children }: Props) {
             form={FORM_ID}
             value={values.sort}
             onChange={(e) => update("sort", e.target.value as ProviderFilters["sort"])}
-            className="h-10 rounded-control border border-ink-300 bg-white px-3 text-sm text-ink-900 hover:border-ink-500"
+            className="h-10 rounded-control border border-ink-300 bg-surface px-3 text-sm text-ink-900 hover:border-ink-500"
           >
             {sortOptions.map((o) => (
               <option key={o.value} value={o.value}>

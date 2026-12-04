@@ -96,13 +96,13 @@ export function Confirmation() {
           <Detail label="Where">
             {isVideo ? (
               <span className="flex items-start gap-2">
-                <Video className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
+                <Video className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
                 Video visit. Your link arrives by email 24 hours before.
               </span>
             ) : (
               location && (
                 <span className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
                   <span>
                     {location.name}
                     <br />

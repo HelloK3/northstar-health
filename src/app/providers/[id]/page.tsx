@@ -74,7 +74,7 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
                 {name}
                 <span className="font-sans text-xl font-normal text-ink-600">, {provider.credentials}</span>
               </h1>
-              <p className="flex flex-wrap items-center gap-x-2 text-lg font-medium text-brand-700">
+              <p className="flex flex-wrap items-center gap-x-2 text-lg font-medium text-accent-strong">
                 <SpecialtyIcon slug={provider.specialty} className="size-5" />
                 {specialty?.practitioner}
                 <span className="text-sm font-normal text-ink-600">· Pronouns: {provider.pronouns}</span>
@@ -113,7 +113,7 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
           <Section title="Areas of focus">
             <ul className="flex flex-wrap gap-2">
               {provider.focusAreas.map((area) => (
-                <li key={area} className="rounded-full border border-ink-200 bg-white px-3.5 py-1.5 text-sm text-ink-800">
+                <li key={area} className="rounded-full border border-ink-200 bg-surface px-3.5 py-1.5 text-sm text-ink-800">
                   {area}
                 </li>
               ))}
@@ -126,7 +126,7 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
               {provider.education.map((e) => (
                 <div key={e.label} className="relative pl-8">
                   <dt className="text-sm text-ink-600">
-                    <GraduationCap className="absolute top-0.5 left-0 size-5 text-brand-600" aria-hidden="true" />
+                    <GraduationCap className="absolute top-0.5 left-0 size-5 text-accent" aria-hidden="true" />
                     {e.label}
                   </dt>
                   <dd className="font-medium text-ink-900">{e.institution}</dd>
@@ -134,7 +134,7 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
               ))}
               <div className="relative pl-8">
                 <dt className="text-sm text-ink-600">
-                  <ShieldCheck className="absolute top-0.5 left-0 size-5 text-brand-600" aria-hidden="true" />
+                  <ShieldCheck className="absolute top-0.5 left-0 size-5 text-accent" aria-hidden="true" />
                   Board certification
                 </dt>
                 <dd className="font-medium text-ink-900">{provider.boardCertifications.join(", ")}</dd>
@@ -205,7 +205,7 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
             <ul className="mt-4 divide-y divide-ink-100">
               {providerLocations.map((loc) => (
                 <li key={loc.id} className="py-4 first:pt-0 last:pb-0">
-                  <Link href={`/locations/${loc.id}`} className="font-semibold text-brand-700 hover:underline">
+                  <Link href={`/locations/${loc.id}`} className="font-semibold text-accent-strong hover:underline">
                     {loc.name}
                   </Link>
                   <p className="mt-1 flex items-start gap-2 text-sm text-ink-700">
@@ -218,7 +218,7 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
                   </p>
                   <a
                     href={formatPhoneHref(loc.phone)}
-                    className="mt-1 flex items-center gap-2 text-sm text-ink-700 hover:text-brand-700"
+                    className="mt-1 flex items-center gap-2 text-sm text-ink-700 hover:text-accent-strong"
                   >
                     <Phone className="size-4 text-ink-500" aria-hidden="true" /> {loc.phone}
                   </a>
@@ -234,7 +234,7 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-card border border-ink-100 bg-white p-6 sm:p-8">
+    <section className="rounded-card border border-ink-100 bg-surface p-6 sm:p-8">
       <h2 className="mb-4 font-display text-2xl font-semibold text-ink-900">{title}</h2>
       {children}
     </section>

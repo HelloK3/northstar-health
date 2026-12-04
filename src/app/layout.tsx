@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 /*
@@ -27,8 +28,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${sourceSerif.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-white">
+    // suppressHydrationWarning: the theme script below adds data-theme to <html>
+    // before React loads, so React should accept that attribute without complaint.
+    <html
+      lang="en"
+      className={`${inter.variable} ${sourceSerif.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applies the saved (or system) theme before the first paint, so dark mode never flashes white */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-surface">
         {/* Skip link: lets keyboard and screen reader users jump past the navigation */}
         <a
           href="#main"

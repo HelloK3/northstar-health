@@ -13,12 +13,13 @@ import { Menu, X } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { Logo } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 const nav = [
   { href: "/providers", label: "Find a doctor" },
   { href: "/locations", label: "Locations" },
-  { href: "/#specialties", label: "Specialties" },
   { href: "/design-system", label: "Design system" },
+  { href: "/case-study", label: "Case study" },
 ];
 
 export function SiteHeader() {
@@ -41,9 +42,9 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-6">
-        <Link href="/" aria-label="Northstar Health home" className="rounded-md" onClick={() => setOpen(false)}>
+    <header className="sticky top-0 z-40 border-b border-ink-100 bg-surface/95 backdrop-blur">
+      <Container className="flex h-16 items-center justify-between gap-4 xl:gap-6">
+        <Link href="/" aria-label="Northstar Health home" className="shrink-0 rounded-md" onClick={() => setOpen(false)}>
           <Logo />
         </Link>
 
@@ -54,7 +55,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-md px-3 py-2 text-[0.9375rem] font-medium text-ink-700 hover:bg-ink-50 hover:text-ink-900"
+                  className="rounded-md px-2.5 py-2 text-[0.9375rem] font-medium whitespace-nowrap xl:px-3 text-ink-700 hover:bg-ink-50 hover:text-ink-900"
                 >
                   {item.label}
                 </Link>
@@ -63,31 +64,36 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <ButtonLink href="/portal" variant="ghost" size="sm">
-            Patient portal
-          </ButtonLink>
-          <ButtonLink href="/providers" size="sm">
-            Book an appointment
-          </ButtonLink>
-        </div>
+        <div className="flex items-center gap-1">
+          <div className="mr-1 hidden items-center gap-2 whitespace-nowrap lg:flex">
+            <ButtonLink href="/portal" variant="ghost" size="sm">
+              Patient portal
+            </ButtonLink>
+            <ButtonLink href="/providers" size="sm">
+              {/* Shorter label where the desktop header is tightest */}
+              <span className="xl:hidden">Book now</span>
+              <span className="hidden xl:inline">Book an appointment</span>
+            </ButtonLink>
+          </div>
+          <ThemeToggle />
 
-        {/* Mobile menu toggle */}
-        <button
-          ref={buttonRef}
-          type="button"
-          className="-mr-2 grid size-11 place-items-center rounded-md text-ink-800 hover:bg-ink-50 lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
-          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-        </button>
+          {/* Mobile menu toggle */}
+          <button
+            ref={buttonRef}
+            type="button"
+            className="-mr-2 grid size-11 place-items-center rounded-md text-ink-800 hover:bg-ink-50 lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          </button>
+        </div>
       </Container>
 
       {/* Mobile menu panel */}
-      <div id="mobile-menu" hidden={!open} className="border-t border-ink-100 bg-white lg:hidden">
+      <div id="mobile-menu" hidden={!open} className="border-t border-ink-100 bg-surface lg:hidden">
         <Container className="py-4">
           <nav aria-label="Mobile">
             <ul className="flex flex-col">

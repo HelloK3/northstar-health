@@ -23,6 +23,7 @@ const columns = [
   {
     title: "About this project",
     links: [
+      { href: "/case-study", label: "Case study" },
       { href: "/design-system", label: "Design system" },
       { href: "/api/providers", label: "Provider API (JSON)" },
       { href: "/api/locations", label: "Locations API (JSON)" },

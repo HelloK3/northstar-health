@@ -14,6 +14,7 @@ const pages = [
   "/locations/northstar-medical-center",
   "/portal",
   "/design-system",
+  "/case-study",
 ];
 
 for (const path of pages) {
@@ -34,4 +35,13 @@ test("the booking calendar scrolls inside its own row instead of widening the pa
   await expect(page.getByRole("group", { name: "Choose a day" })).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("the desktop header fits at its narrowest width (1024px)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones use the menu button instead");
+  // 1024px is where the full navigation first appears, so it has the least room.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(1024);
 });

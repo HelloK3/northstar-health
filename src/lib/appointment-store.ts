@@ -31,6 +31,27 @@ export function saveAppointment(appointment: Appointment) {
   }
 }
 
+/** Change some fields of a saved appointment (used when rescheduling). */
+export function updateAppointment(code: string, changes: Partial<Appointment>) {
+  try {
+    const next = getAppointments().map((a) => (a.confirmationCode === code ? { ...a, ...changes } : a));
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeAppointment(code: string) {
+  try {
+    const next = getAppointments().filter((a) => a.confirmationCode !== code);
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function getAppointment(code: string) {
   return getAppointments().find((a) => a.confirmationCode === code);
 }

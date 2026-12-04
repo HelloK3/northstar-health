@@ -32,13 +32,13 @@ export function ProviderCard({ provider, headingLevel = "h3" }: { provider: Prov
           <Heading className="font-display text-xl font-semibold text-ink-900">
             <Link
               href={`/providers/${provider.id}`}
-              className="after:absolute after:inset-0 after:rounded-card hover:text-brand-700 hover:underline"
+              className="after:absolute after:inset-0 after:rounded-card hover:text-accent-strong hover:underline"
             >
               {name}
               <span className="font-sans text-base font-normal text-ink-600">, {provider.credentials}</span>
             </Link>
           </Heading>
-          <p className="font-medium text-brand-700">{specialty?.name}</p>
+          <p className="font-medium text-accent-strong">{specialty?.name}</p>
         </div>
 
         <Rating value={provider.rating} count={provider.reviewCount} />

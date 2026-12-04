@@ -64,7 +64,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[id
               <ul className="mt-4 space-y-2">
                 {location.amenities.map((a) => (
                   <li key={a} className="flex items-center gap-2 text-ink-800">
-                    <Accessibility className="size-4 text-brand-600" aria-hidden="true" /> {a}
+                    <Accessibility className="size-4 text-accent" aria-hidden="true" /> {a}
                   </li>
                 ))}
               </ul>
@@ -89,7 +89,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[id
           <ServiceMap highlight={location.id} className="aspect-[10/7]" />
           <Card className="p-6">
             <h2 className="flex items-center gap-2 font-semibold text-ink-900">
-              <MapPin className="size-5 text-brand-600" aria-hidden="true" /> Address
+              <MapPin className="size-5 text-accent" aria-hidden="true" /> Address
             </h2>
             <address className="mt-2 text-ink-700 not-italic">
               {address.street}
@@ -97,7 +97,7 @@ export default async function LocationPage({ params }: PageProps<"/locations/[id
               {address.city}, {address.state} {address.zip}
             </address>
             <h2 className="mt-6 flex items-center gap-2 font-semibold text-ink-900">
-              <Clock className="size-5 text-brand-600" aria-hidden="true" /> Hours
+              <Clock className="size-5 text-accent" aria-hidden="true" /> Hours
             </h2>
             <table className="mt-2 w-full text-sm">
               <caption className="sr-only">Opening hours</caption>

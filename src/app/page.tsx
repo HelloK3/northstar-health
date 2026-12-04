@@ -71,16 +71,16 @@ export default function HomePage() {
         <HeroSearch />
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <span className="text-ink-600">Popular:</span>
-          <Link href="/providers?telehealth=1" className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:underline">
+          <Link href="/providers?telehealth=1" className="inline-flex items-center gap-1.5 font-medium text-accent-strong hover:underline">
             <Video className="size-4" aria-hidden="true" /> Video visits
           </Link>
-          <Link href="/providers?newPatients=1&specialty=primary-care" className="font-medium text-brand-700 hover:underline">
+          <Link href="/providers?newPatients=1&specialty=primary-care" className="font-medium text-accent-strong hover:underline">
             New-patient primary care
           </Link>
-          <Link href="/providers?q=knee%20pain" className="font-medium text-brand-700 hover:underline">
+          <Link href="/providers?q=knee%20pain" className="font-medium text-accent-strong hover:underline">
             Knee pain
           </Link>
-          <Link href="/providers?specialty=pediatrics" className="font-medium text-brand-700 hover:underline">
+          <Link href="/providers?specialty=pediatrics" className="font-medium text-accent-strong hover:underline">
             Pediatricians
           </Link>
         </div>
@@ -90,9 +90,9 @@ export default function HomePage() {
       <Container className="mt-16">
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-ink-100 bg-ink-100 md:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.label} className="flex flex-col bg-white px-6 py-6">
+            <div key={s.label} className="flex flex-col bg-surface px-6 py-6">
               <dt className="text-sm text-ink-600">{s.label}</dt>
-              <dd className="order-first font-display text-4xl font-semibold text-brand-900">{s.value}</dd>
+              <dd className="order-first font-display text-4xl font-semibold text-accent-ink">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -111,16 +111,16 @@ export default function HomePage() {
               <li key={s.slug}>
                 <Link
                   href={`/providers?specialty=${s.slug}`}
-                  className="group flex h-full gap-4 rounded-card border border-ink-100 bg-white p-5 transition hover:border-brand-200 hover:shadow-card"
+                  className="group flex h-full gap-4 rounded-card border border-ink-100 bg-surface p-5 transition hover:border-brand-200 hover:shadow-card"
                 >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-accent transition-colors group-hover:bg-brand-600 group-hover:text-white">
                     <SpecialtyIcon slug={s.slug} className="size-6" />
                   </span>
                   <span>
                     <span className="flex items-center gap-1 font-semibold text-ink-900">
                       {s.name}
                       <ArrowRight
-                        className="size-4 text-brand-600 opacity-0 transition-opacity group-hover:opacity-100"
+                        className="size-4 text-accent opacity-0 transition-opacity group-hover:opacity-100"
                         aria-hidden="true"
                       />
                     </span>
@@ -201,9 +201,9 @@ export default function HomePage() {
               <li key={l.id}>
                 <Link
                   href={`/locations/${l.id}`}
-                  className="flex h-full flex-col rounded-card border border-ink-100 bg-white p-5 transition hover:border-brand-200 hover:shadow-card"
+                  className="flex h-full flex-col rounded-card border border-ink-100 bg-surface p-5 transition hover:border-brand-200 hover:shadow-card"
                 >
-                  <span className="text-xs font-semibold tracking-wide text-brand-600 uppercase">{l.type}</span>
+                  <span className="text-xs font-semibold tracking-wide text-accent uppercase">{l.type}</span>
                   <span className="mt-1 font-semibold text-ink-900">{l.name}</span>
                   <span className="mt-3 flex items-start gap-2 text-sm text-ink-600">
                     <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

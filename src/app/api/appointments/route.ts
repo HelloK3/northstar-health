@@ -1,5 +1,5 @@
 import { getProvider } from "@/data/providers";
-import { slotsForDay, toISODate } from "@/lib/availability";
+import { isBookable } from "@/lib/availability";
 import { simulateLatency } from "@/lib/latency";
 import type { Appointment, AppointmentRequest } from "@/lib/types";
 import { validatePatient } from "@/lib/validation";
@@ -37,9 +37,7 @@ export async function POST(request: Request) {
   if (body.visitType === "new-patient" && !provider.acceptingNewPatients) {
     return Response.json({ error: "This provider isn't accepting new patients right now." }, { status: 422 });
   }
-  // Dates are "YYYY-MM-DD" strings, which sort correctly as plain text.
-  const isFuture = typeof body.date === "string" && body.date > toISODate(new Date());
-  if (!isFuture || !slotsForDay(provider.id, body.date).some((s) => s.time === body.time)) {
+  if (!isBookable(provider.id, body.date, body.time)) {
     return Response.json(
       { error: "That time is no longer available. Please choose another time." },
       { status: 409 },

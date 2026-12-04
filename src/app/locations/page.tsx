@@ -30,9 +30,9 @@ export default function LocationsPage() {
                 <Card className="p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">{l.type}</p>
+                      <p className="text-xs font-semibold tracking-wide text-accent uppercase">{l.type}</p>
                       <h2 className="mt-1 font-display text-2xl font-semibold text-ink-900">
-                        <Link href={`/locations/${l.id}`} className="hover:text-brand-700 hover:underline">
+                        <Link href={`/locations/${l.id}`} className="hover:text-accent-strong hover:underline">
                           {l.name}
                         </Link>
                       </h2>
@@ -57,7 +57,7 @@ export default function LocationsPage() {
                         {l.hours[0].hours}
                       </span>
                     </p>
-                    <a href={formatPhoneHref(l.phone)} className="flex items-start gap-2 hover:text-brand-700">
+                    <a href={formatPhoneHref(l.phone)} className="flex items-start gap-2 hover:text-accent-strong">
                       <Phone className="mt-0.5 size-4 shrink-0 text-ink-500" aria-hidden="true" />
                       {l.phone}
                     </a>
@@ -71,9 +71,9 @@ export default function LocationsPage() {
                   </ul>
                   <Link
                     href={`/locations/${l.id}`}
-                    className="mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline"
+                    className="mt-5 inline-flex items-center gap-1.5 font-semibold text-accent-strong hover:underline"
                   >
-                    Hours, services, and providers<span className="sr-only"> at {l.name}</span>
+                    Hours, services, and providers{" "}<span className="sr-only">at {l.name}</span>
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 </Card>

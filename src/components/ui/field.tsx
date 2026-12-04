@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
  */
 
 const control =
-  "block w-full rounded-control border border-ink-300 bg-white px-3.5 text-ink-900 " +
+  "block w-full rounded-control border border-ink-300 bg-surface px-3.5 text-ink-900 " +
   "placeholder:text-ink-500 transition-colors hover:border-ink-500 " +
   "focus-visible:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-0 " +
   "aria-invalid:border-danger-700 disabled:bg-ink-50 disabled:text-ink-500";

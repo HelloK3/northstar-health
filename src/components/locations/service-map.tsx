@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 export function ServiceMap({ highlight, className }: { highlight?: string; className?: string }) {
   const active = locations.find((l) => l.id === highlight);
   return (
-    <div className={cn("overflow-hidden rounded-card border border-ink-100 bg-brand-50", className)}>
+    <div className={cn("overflow-hidden rounded-card border border-ink-100 bg-map-land", className)}>
       <svg
         viewBox="0 0 100 70"
         role="img"
@@ -22,15 +22,15 @@ export function ServiceMap({ highlight, className }: { highlight?: string; class
         className="block h-full w-full"
       >
         {/* Land texture */}
-        <rect width="100" height="70" fill="#eef8fb" />
+        <rect width="100" height="70" fill="var(--color-map-land)" />
         {/* Lakes */}
-        <ellipse cx="14" cy="18" rx="9" ry="6" fill="#b6e0ec" />
-        <ellipse cx="86" cy="12" rx="7" ry="4.5" fill="#b6e0ec" />
-        <ellipse cx="80" cy="56" rx="5" ry="3" fill="#b6e0ec" />
+        <ellipse cx="14" cy="18" rx="9" ry="6" fill="var(--color-map-water)" />
+        <ellipse cx="86" cy="12" rx="7" ry="4.5" fill="var(--color-map-water)" />
+        <ellipse cx="80" cy="56" rx="5" ry="3" fill="var(--color-map-water)" />
         {/* River */}
-        <path d="M0 50 C 20 44, 30 56, 50 50 S 80 38, 100 46" stroke="#b6e0ec" strokeWidth="2.6" fill="none" />
+        <path d="M0 50 C 20 44, 30 56, 50 50 S 80 38, 100 46" stroke="var(--color-map-water)" strokeWidth="2.6" fill="none" />
         {/* Roads */}
-        <g stroke="white" strokeWidth="1.1" fill="none" strokeLinecap="round">
+        <g stroke="var(--color-map-road)" strokeWidth="1.1" fill="none" strokeLinecap="round">
           <path d="M48 0 V70" />
           <path d="M0 31 H100" />
           <path d="M10 70 L 60 10 L 100 0" />
@@ -45,7 +45,7 @@ export function ServiceMap({ highlight, className }: { highlight?: string; class
             <g key={l.id} transform={`translate(${x} ${y})`} opacity={highlight && !isActive ? 0.45 : 1}>
               <path
                 d="M0 0 C -3.2 -3.6, -3.2 -7.6, 0 -7.6 C 3.2 -7.6, 3.2 -3.6, 0 0 Z"
-                fill={isActive || !highlight ? "#0e6a8a" : "#4b5b70"}
+                fill={isActive || !highlight ? "var(--color-brand-600)" : "var(--color-ink-600)"}
                 stroke="white"
                 strokeWidth="0.5"
               />
@@ -55,8 +55,8 @@ export function ServiceMap({ highlight, className }: { highlight?: string; class
                 textAnchor="middle"
                 fontSize="2.5"
                 fontWeight="600"
-                fill="#0e1b2c"
-                stroke="white"
+                fill="var(--color-ink-900)"
+                stroke="var(--color-surface)"
                 strokeWidth="0.6"
                 paintOrder="stroke"
               >

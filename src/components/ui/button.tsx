@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
  * Screen readers announce them differently, so picking the right element matters.
  */
 
-type Variant = "primary" | "secondary" | "ghost" | "inverse";
+type Variant = "primary" | "secondary" | "ghost" | "inverse" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
@@ -21,9 +21,12 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800",
   secondary:
-    "bg-white text-brand-700 ring-1 ring-inset ring-ink-200 hover:bg-brand-50 hover:ring-brand-200",
-  ghost: "text-brand-700 hover:bg-brand-50",
-  inverse: "bg-white text-brand-900 hover:bg-brand-50",
+    "bg-surface text-accent-strong ring-1 ring-inset ring-ink-200 hover:bg-brand-50 hover:ring-brand-200",
+  ghost: "text-accent-strong hover:bg-brand-50",
+  // Used on dark brand panels, so it stays white in both themes
+  inverse: "bg-white text-brand-900 hover:bg-white/90",
+  // For actions that can't be undone, like canceling an appointment
+  danger: "bg-danger-600 text-white hover:bg-danger-800",
 };
 
 // Every size keeps a target of at least 40px tall. WCAG 2.2's minimum is 24px,

@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarPlus, CalendarX, FileText, Lock, LogOut, MessageSquare, Pill, Video } from "lucide-react";
 import { getLocation } from "@/data/locations";
 import { getProvider, providerName } from "@/data/providers";
-import { getAppointments } from "@/lib/appointment-store";
+import { getAppointment, getAppointments, removeAppointment } from "@/lib/appointment-store";
 import { formatTime } from "@/lib/availability";
 import { endSession, getSession, type DemoSession } from "@/lib/demo-session";
-import { formatDayParts } from "@/lib/format";
+import { formatDayParts, formatLongDate } from "@/lib/format";
 import type { Appointment } from "@/lib/types";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Avatar, Badge, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { Alert, Avatar, Badge, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { CancelDialog } from "./cancel-dialog";
 
 type State =
   | { status: "loading" }
@@ -30,16 +31,54 @@ const results = [
   { name: "Vitamin D", date: "Sep 14", status: "Reviewed" },
 ];
 
+/** Soonest first. Dates and times are zero-padded strings, so they sort as text. */
+function sortByTime(appointments: Appointment[]) {
+  return [...appointments].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+}
+
+/** "Dr. Amara Okafor on Tuesday, December 8 at 9:00 AM" */
+function describe(a: Appointment) {
+  const provider = getProvider(a.providerId);
+  return `${provider ? providerName(provider) : "Your provider"} on ${formatLongDate(a.date)} at ${formatTime(a.time)}`;
+}
+
 export function Dashboard() {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: "loading" });
+  // A success message after rescheduling or canceling
+  const [notice, setNotice] = useState("");
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
 
   useEffect(() => {
     const session = getSession();
+    // Coming back from the reschedule page? Confirm what changed.
+    const rescheduled = new URLSearchParams(window.location.search).get("rescheduled");
+    const moved = rescheduled ? getAppointment(rescheduled) : undefined;
+    if (rescheduled) window.history.replaceState(null, "", "/portal/dashboard"); // don't repeat it on refresh
     // Reading browser storage is an external system, so syncing it into state here is intended.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(session ? { status: "ready", session, appointments: getAppointments() } : { status: "signed-out" });
+    setState(
+      session ? { status: "ready", session, appointments: sortByTime(getAppointments()) } : { status: "signed-out" },
+    );
+    if (session && moved) setNotice(`Rescheduled. Your appointment is now with ${describe(moved)}.`);
   }, []);
+
+  // Move focus to the message so screen reader users hear it, and keyboard users aren't left
+  // on a button that just disappeared.
+  useEffect(() => {
+    if (notice) noticeRef.current?.focus();
+  }, [notice]);
+
+  function handleCanceled(appointment: Appointment) {
+    removeAppointment(appointment.confirmationCode);
+    setState((s) =>
+      s.status === "ready"
+        ? { ...s, appointments: s.appointments.filter((a) => a.confirmationCode !== appointment.confirmationCode) }
+        : s,
+    );
+    setNotice(`Canceled your appointment with ${describe(appointment)}.`);
+  }
 
   if (state.status === "loading") {
     return (
@@ -87,6 +126,21 @@ export function Dashboard() {
         </Button>
       </div>
 
+      {notice && (
+        <div ref={noticeRef} tabIndex={-1} className="outline-none">
+          <Alert tone="success" title={notice} role="status" />
+        </div>
+      )}
+
+      {cancelTarget && (
+        <CancelDialog
+          description={describe(cancelTarget)}
+          confirmationCode={cancelTarget.confirmationCode}
+          onCanceled={() => handleCanceled(cancelTarget)}
+          onClose={() => setCancelTarget(null)}
+        />
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3">
         {/* ---------- Appointments ---------- */}
         <section aria-labelledby="appts-heading" className="lg:col-span-2">
@@ -115,8 +169,8 @@ export function Dashboard() {
                   const location = getLocation(a.locationId);
                   const day = formatDayParts(a.date);
                   return (
-                    <li key={a.confirmationCode} className="flex gap-4 py-4 first:pt-0">
-                      <div className="w-16 shrink-0 rounded-control bg-brand-50 py-2 text-center text-brand-800">
+                    <li key={a.confirmationCode} className="flex flex-wrap gap-x-4 gap-y-3 py-4 first:pt-0">
+                      <div className="w-16 shrink-0 rounded-control bg-brand-50 py-2 text-center text-accent-ink">
                         <p className="text-xs font-semibold uppercase">{day.month}</p>
                         <p className="font-display text-2xl font-semibold">{day.day}</p>
                       </div>
@@ -136,12 +190,28 @@ export function Dashboard() {
                         </p>
                         <p className="mt-1 text-xs text-ink-500">Confirmation {a.confirmationCode}</p>
                       </div>
-                      <Link
-                        href={`/appointments/confirmation?code=${a.confirmationCode}`}
-                        className="self-center text-sm font-semibold text-brand-700 hover:underline"
-                      >
-                        Details<span className="sr-only"> for {day.full}</span>
-                      </Link>
+                      {/* The hidden text gives each link a unique name, e.g. "Reschedule appointment on Tuesday, December 8" */}
+                      <div className="flex w-full items-center gap-1 pl-20 text-sm font-semibold sm:w-auto sm:self-center sm:pl-0">
+                        <Link
+                          href={`/appointments/confirmation?code=${a.confirmationCode}`}
+                          className="rounded px-2 py-2 text-accent-strong hover:underline"
+                        >
+                          Details{" "}<span className="sr-only">for {day.full}</span>
+                        </Link>
+                        <Link
+                          href={`/appointments/reschedule?code=${a.confirmationCode}`}
+                          className="rounded px-2 py-2 text-accent-strong hover:underline"
+                        >
+                          Reschedule{" "}<span className="sr-only">appointment on {day.full}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setCancelTarget(a)}
+                          className="rounded px-2 py-2 text-danger-700 hover:underline"
+                        >
+                          Cancel{" "}<span className="sr-only">appointment on {day.full}</span>
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -154,7 +224,7 @@ export function Dashboard() {
         <section aria-labelledby="msgs-heading">
           <Card className="h-full p-6">
             <h2 id="msgs-heading" className="flex items-center gap-2 font-display text-xl font-semibold text-ink-900">
-              <MessageSquare className="size-5 text-brand-600" aria-hidden="true" /> Messages
+              <MessageSquare className="size-5 text-accent" aria-hidden="true" /> Messages
             </h2>
             <ul className="mt-4 space-y-3">
               {messages.map((m) => (
@@ -174,7 +244,7 @@ export function Dashboard() {
         <section aria-labelledby="results-heading" className="lg:col-span-2">
           <Card className="p-6">
             <h2 id="results-heading" className="flex items-center gap-2 font-display text-xl font-semibold text-ink-900">
-              <FileText className="size-5 text-brand-600" aria-hidden="true" /> Recent test results
+              <FileText className="size-5 text-accent" aria-hidden="true" /> Recent test results
             </h2>
             <table className="mt-4 w-full text-left text-sm">
               <caption className="sr-only">Recent test results</caption>
@@ -204,7 +274,7 @@ export function Dashboard() {
         <section aria-labelledby="rx-heading">
           <Card className="h-full p-6">
             <h2 id="rx-heading" className="flex items-center gap-2 font-display text-xl font-semibold text-ink-900">
-              <Pill className="size-5 text-brand-600" aria-hidden="true" /> Prescriptions
+              <Pill className="size-5 text-accent" aria-hidden="true" /> Prescriptions
             </h2>
             <p className="mt-4 text-sm text-ink-700">You have no refills due in the next 30 days.</p>
           </Card>

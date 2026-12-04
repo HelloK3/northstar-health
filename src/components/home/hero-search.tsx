@@ -19,7 +19,7 @@ export function HeroSearch() {
       action="/providers"
       role="search"
       aria-label="Find a doctor"
-      className="grid gap-4 rounded-card bg-white p-5 shadow-raised sm:p-6 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-end"
+      className="grid gap-4 rounded-card bg-surface p-5 shadow-raised sm:p-6 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-end"
     >
       <TextField
         name="q"

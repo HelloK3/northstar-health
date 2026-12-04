@@ -74,3 +74,15 @@ export function getAvailability(providerId: string, from: Date, count = 10): Day
   }
   return days;
 }
+
+/**
+ * Can this time still be booked? The server checks this on every booking and
+ * reschedule, because the browser can't be trusted. The day must be in the
+ * future and the time must be one we actually offered.
+ * (Dates are "YYYY-MM-DD" strings, which sort correctly as plain text.)
+ */
+export function isBookable(providerId: string, date: unknown, time: unknown, now = new Date()) {
+  if (typeof date !== "string" || typeof time !== "string") return false;
+  return date > toISODate(now) && slotsForDay(providerId, date).some((s) => s.time === time);
+}
+
